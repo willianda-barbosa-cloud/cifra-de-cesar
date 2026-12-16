@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cifra de César</title>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { max-width: 600px; margin: 20px auto; padding: 16px; background: #f4f4f9; color: #222; }
+    h1 { text-align: center; font-size: 24px; }
+    .card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 16px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 14px; }
+    input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; margin-bottom: 12px; }
+    textarea { resize: vertical; min-height: 90px; }
+    .resultado { background: #eef2ff; padding: 12px; border-radius: 6px; min-height: 50px; word-break: break-word; border: 1px solid #c7d2fe; font-family: monospace; font-size: 15px; }
+    .info { font-size: 12px; color: #666; margin-top: -8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <h1>Cifra de César</h1>
+
+  <div class="card">
+    <label for="cifra">Cifra (máximo 20 caracteres):</label>
+    <input type="text" id="cifra" maxlength="20" placeholder="Digite um número (ex: 3) ou chave (ex: CHAVE)" oninput="atualizarTudo()" />
+    <div class="info">Aceita deslocamento numérico ou palavra-chave de até 20 caracteres.</div>
+  </div>
+
+  <div class="card">
+    <label for="textoOriginal">Texto para encriptar:</label>
+    <textarea id="textoOriginal" placeholder="Digite o texto de qualquer tamanho aqui..." oninput="atualizarTudo()"></textarea>
+
+    <label>Texto cifrado:</label>
+    <div class="resultado" id="textoCifrado"></div>
+  </div>
+
+  <div class="card">
+    <label for="entradaCifrada">Cole o texto cifrado para decriptar:</label>
+    <textarea id="entradaCifrada" placeholder="Cole aqui o texto cifrado..." oninput="atualizarTudo()"></textarea>
+
+    <label>Texto decifrado:</label>
+    <div class="resultado" id="textoDecifrado"></div>
+  </div>
+
+  <script>
+    function obterDeslocamentos(chave) {
+      if (!chave) return [0];
+      if (/^-?\d+$/.test(chave.trim())) {
+        return [parseInt(chave.trim(), 10)];
+      }
+      return Array.from(chave).map((char) => char.charCodeAt(0) % 26);
+    }
+
+    function processarCesar(texto, chave, encriptar = true) {
+      if (!texto) return '';
+      const shifts = obterDeslocamentos(chave);
+      let idxChave = 0;
+
+      return Array.from(texto).map((char) => {
+        const code = char.charCodeAt(0);
+        const shift = shifts[idxChave % shifts.length] * (encriptar ? 1 : -1);
+
+        if (code >= 65 && code <= 90) {
+          idxChave++;
+          return String.fromCharCode((((code - 65 + shift) % 26) + 26) % 26 + 65);
+        }
+        if (code >= 97 && code <= 122) {
+          idxChave++;
+          return String.fromCharCode((((code - 97 + shift) % 26) + 26) % 26 + 97);
+        }
+        return char;
+      }).join('');
+    }
+
+    function atualizarTudo() {
+      const chave = document.getElementById('cifra').value;
+      const original = document.getElementById('textoOriginal').value;
+      const colado = document.getElementById('entradaCifrada').value;
+
+      document.getElementById('textoCifrado').textContent = processarCesar(original, chave, true);
+      document.getElementById('textoDecifrado').textContent = processarCesar(colado, chave, false);
+    }
+  </script>
+
+</body>
+</html>
